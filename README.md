@@ -1,77 +1,74 @@
-# BookExplorer
+# 📚 BookExplorer
 
-BookExplorer is a React Native / Expo app that lets you search the Google Books API, browse results, and view a clean book details page with modern UI.
+**BookExplorer** is a modern **React Native / Expo** app that lets you search for books using the Google Books API, browse results, and view detailed book information in a clean and responsive UI.  
 
-## Tech stack
+This project demonstrates advanced features like **favorites/bookmarks**, **sorting & filtering**, and **dark mode support**, making it a polished, portfolio-ready mobile application.  
 
-- React Native (Expo)
-- TypeScript
-- React Navigation (native stack)
-- Axios for HTTP requests
-- AsyncStorage for local persistence
+---
 
-## Features
+## ⚡ Tech Stack
 
-- **Book search**: Live search against the Google Books API from the Home screen.
-- **Book details screen**: Large cover image, title/author, publication year, rating stars and overview.
-- **Favorites / bookmarks**:
-  - Tap the **heart icon** on any book card to add/remove it from favorites.
-  - Favorites are stored locally using AsyncStorage.
-  - A dedicated **Favorites** screen shows all saved books.
-- **Sorting & filtering**:
-  - Sort by **rating** or **publication year** using the sort chips above the list.
-  - Filter results by **author** and **genre/category** using the two filter inputs.
-- **Dark mode**:
-  - Global light/dark theme support.
-  - Tap the **moon/sun icon** in the Home header to toggle themes.
+- **React Native (Expo)** – Cross-platform mobile development  
+- **TypeScript** – Strong typing for maintainable code  
+- **React Navigation (Native Stack)** – Smooth screen transitions  
+- **Axios** – HTTP requests to fetch book data  
+- **AsyncStorage** – Local persistence for favorites  
+- **Google Books API** – Source for book data and ratings  
 
-## Project structure
+---
+
+## ✨ Features
+
+### Core Features
+- **Live Book Search**  
+  Search for books and authors dynamically from the Home screen using the Google Books API.
+
+- **Book Details Screen**  
+  Large cover image, title, author(s), publication year, rating stars, and detailed description.
+
+### Extra Features (Implemented to Impress!)
+- **Favorites / Bookmarks**  
+  - Tap the **heart icon** on any book card to add/remove it from favorites.  
+  - Favorites are stored locally using AsyncStorage.  
+  - Dedicated **Favorites screen** to view all saved books.  
+
+- **Sorting & Filtering**  
+  - Sort search results by **rating** or **publication year**.  
+  - Filter by **author** and **genre/category** for faster discovery.
+
+- **Dark Mode Support**  
+  - Global light/dark theme support across all screens.  
+  - Toggle theme with the **moon/sun icon** in the Home screen header.  
+
+- **Error Handling & Loading States**  
+  - Friendly error messages if the API fails or search returns no results.  
+  - Loading spinner displayed while fetching data.  
+
+---
+
+## 🏗 Project Structure
 
 ```text
 BookExplorer/
 ├── App.tsx
 ├── index.ts
 ├── src/
-│   ├── components/
+│   ├── components/       # Reusable UI components
 │   │   └── BookCard.tsx
-│   ├── context/
+│   ├── context/          # Global state: Favorites & Theme
 │   │   ├── FavoritesContext.tsx
 │   │   └── ThemeContext.tsx
-│   ├── navigation/
+│   ├── navigation/       # App navigation stack
 │   │   └── AppNavigator.tsx
-│   ├── screens/
+│   ├── screens/          # Home, Details, Favorites screens
 │   │   ├── HomeScreen.tsx
 │   │   ├── DetailsScreen.tsx
 │   │   └── FavoritesScreen.tsx
-│   ├── services/
+│   ├── services/         # API calls
 │   │   ├── api.ts
 │   │   └── bookService.ts
-│   └── types/
+│   └── types/            # TypeScript types
 │       └── book.types.ts
 ├── package.json
 ├── tsconfig.json
 └── README.md
-```
-
-## Getting started
-
-1. **Install dependencies**
-
-```bash
-npm install
-```
-
-2. **Create a `.env` file in the project root**
-
-```bash
-EXPO_PUBLIC_GOOGLE_BOOKS_API_KEY=your_google_books_api_key_here
-```
-
-3. **Run the app**
-
-```bash
-npm start
-```
-
-Open the project in Expo Go or a simulator/emulator to start using BookExplorer.
-
