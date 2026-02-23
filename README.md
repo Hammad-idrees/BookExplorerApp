@@ -48,6 +48,7 @@ This project demonstrates advanced features like **favorites/bookmarks**, **sort
 # how to run 
 ### Clone the repository
 git clone https://github.com/Hammad-idrees/BookExplorerApp.git
+
 cd BookExplorer
 
 ### Install dependencies
