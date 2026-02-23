@@ -10,29 +10,38 @@ import {
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/AppNavigator";
+import { useThemeMode } from "../context/ThemeContext";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Details">;
 
 export default function DetailsScreen({ route, navigation }: Props) {
   const { book } = route.params;
   const mainAuthor = book.authors?.[0];
+  const { isDark } = useThemeMode();
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
+    <SafeAreaView style={[styles.safe, isDark && styles.safeDark]}>
+      <StatusBar
+        barStyle={isDark ? "light-content" : "dark-content"}
+        backgroundColor={isDark ? "#000000" : "#ffffff"}
+      />
 
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, isDark && styles.headerDark]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn}>
-          <Text style={styles.headerIcon}>←</Text>
+          <Text style={[styles.headerIcon, isDark && styles.headerIconDark]}>
+            ←
+          </Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.headerBtn}>
-          <Text style={styles.headerIcon}>⌕</Text>
+          <Text style={[styles.headerIcon, isDark && styles.headerIconDark]}>
+            ⌕
+          </Text>
         </TouchableOpacity>
       </View>
 
       <ScrollView
-        style={styles.container}
+        style={[styles.container, isDark && styles.containerDark]}
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
@@ -47,10 +56,18 @@ export default function DetailsScreen({ route, navigation }: Props) {
 
         {/* Title / Author / Published */}
         <View style={styles.headerBlock}>
-          <Text style={styles.title}>{book.title}</Text>
-          {mainAuthor && <Text style={styles.author}>{mainAuthor}</Text>}
+          <Text style={[styles.title, isDark && styles.titleDark]}>
+            {book.title}
+          </Text>
+          {mainAuthor && (
+            <Text style={[styles.author, isDark && styles.mutedText]}>
+              {mainAuthor}
+            </Text>
+          )}
           {!!book.publishedDate && (
-            <Text style={styles.published}>Published in {book.publishedDate}</Text>
+            <Text style={[styles.published, isDark && styles.mutedText]}>
+              Published in {book.publishedDate}
+            </Text>
           )}
 
           {/* Rating */}
@@ -79,8 +96,10 @@ export default function DetailsScreen({ route, navigation }: Props) {
 
         {/* About the Author */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>About the author</Text>
-          <Text style={styles.sectionBody}>
+          <Text style={[styles.sectionTitle, isDark && styles.titleDark]}>
+            About the author
+          </Text>
+          <Text style={[styles.sectionBody, isDark && styles.bodyDark]}>
             {mainAuthor
               ? `${mainAuthor} was an author best known for "${book.title}". Before its publication, ${mainAuthor.split(" ")[0]} published several short stories in literary magazines.`
               : "Information about the author is not available."}
@@ -89,8 +108,10 @@ export default function DetailsScreen({ route, navigation }: Props) {
 
         {/* Overview */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Overview</Text>
-          <Text style={styles.sectionBody}>
+          <Text style={[styles.sectionTitle, isDark && styles.titleDark]}>
+            Overview
+          </Text>
+          <Text style={[styles.sectionBody, isDark && styles.bodyDark]}>
             {book.description || "No overview is available for this book."}
           </Text>
         </View>
@@ -109,6 +130,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#ffffff",
   },
+  safeDark: {
+    backgroundColor: "#000000",
+  },
 
   /* ── Header ── */
   header: {
@@ -118,6 +142,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
     backgroundColor: "#ffffff",
+  },
+  headerDark: {
+    backgroundColor: "#000000",
   },
   headerBtn: {
     width: 36,
@@ -130,11 +157,17 @@ const styles = StyleSheet.create({
     fontSize: 22,
     color: "#222222",
   },
+  headerIconDark: {
+    color: "#ffffff",
+  },
 
   /* ── Scroll ── */
   container: {
     flex: 1,
     backgroundColor: "#ffffff",
+  },
+  containerDark: {
+    backgroundColor: "#000000",
   },
   contentContainer: {
     paddingHorizontal: 20,
@@ -176,6 +209,9 @@ const styles = StyleSheet.create({
     color: "#1a1a1a",
     marginBottom: 4,
     letterSpacing: 0.2,
+  },
+  titleDark: {
+    color: "#ffffff",
   },
   author: {
     fontSize: 15,
@@ -240,6 +276,12 @@ const styles = StyleSheet.create({
     color: "#555555",
     lineHeight: 21,
     textAlign: "justify",
+  },
+  bodyDark: {
+    color: "#dddddd",
+  },
+  mutedText: {
+    color: "#aaaaaa",
   },
 
   /* ── CTA ── */

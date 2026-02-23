@@ -16,5 +16,6 @@ export const searchBooks = async (query: string): Promise<Book[]> => {
     description: item.volumeInfo.description,
     thumbnail: item.volumeInfo.imageLinks?.thumbnail,
     averageRating: item.volumeInfo.averageRating,
+    categories: item.volumeInfo.categories || [],
   }));
 };

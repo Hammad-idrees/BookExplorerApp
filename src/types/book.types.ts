@@ -6,4 +6,5 @@ export interface Book {
   description?: string;
   thumbnail?: string;
   averageRating?: number;
+  categories?: string[];
 }

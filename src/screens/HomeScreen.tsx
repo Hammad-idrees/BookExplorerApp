@@ -5,24 +5,30 @@ import {
   ActivityIndicator,
   Text,
   StyleSheet,
-  Image,
   TouchableOpacity,
   SafeAreaView,
   StatusBar,
 } from "react-native";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { searchBooks } from "../services/bookService";
 import { Book } from "../types/book.types";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/AppNavigator";
+import BookCard from "../components/BookCard";
+import { useThemeMode } from "../context/ThemeContext";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 export default function HomeScreen({ navigation }: Props) {
+  const { isDark } = useThemeMode();
+
   const [query, setQuery] = useState("");
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [sortBy, setSortBy] = useState<"none" | "rating" | "year">("none");
+  const [authorFilter, setAuthorFilter] = useState("");
+  const [genreFilter, setGenreFilter] = useState("");
 
   const handleSearch = async (text: string) => {
     setQuery(text);
@@ -43,23 +49,61 @@ export default function HomeScreen({ navigation }: Props) {
     }
   };
 
-  return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+  const filteredAndSortedBooks = useMemo(() => {
+    let result = [...books];
 
-      <View style={styles.container}>
+    if (authorFilter.trim()) {
+      const needle = authorFilter.trim().toLowerCase();
+      result = result.filter((b) =>
+        (b.authors || []).some((a) => a.toLowerCase().includes(needle))
+      );
+    }
+
+    if (genreFilter.trim()) {
+      const needle = genreFilter.trim().toLowerCase();
+      result = result.filter((b) =>
+        (b.categories || []).some((c) => c.toLowerCase().includes(needle))
+      );
+    }
+
+    if (sortBy === "rating") {
+      result.sort(
+        (a, b) => (b.averageRating || 0) - (a.averageRating || 0)
+      );
+    } else if (sortBy === "year") {
+      const getYear = (date?: string) => {
+        if (!date) return 0;
+        const match = date.match(/\d{4}/);
+        return match ? parseInt(match[0], 10) : 0;
+      };
+      result.sort((a, b) => getYear(b.publishedDate) - getYear(a.publishedDate));
+    }
+
+    return result;
+  }, [books, authorFilter, genreFilter, sortBy]);
+
+  return (
+    <SafeAreaView style={[styles.safe, isDark && styles.safeDark]}>
+      <StatusBar
+        barStyle={isDark ? "light-content" : "dark-content"}
+        backgroundColor={isDark ? "#000000" : "#ffffff"}
+      />
+
+      <View style={[styles.container, isDark && styles.containerDark]}>
         {/* Header */}
-        <Text style={styles.heading}>Find your book</Text>
+        <Text style={[styles.heading, isDark && styles.headingDark]}>
+          Find your book
+        </Text>
 
         {/* Search Bar */}
-        <View style={styles.searchBox}>
-          <Text style={styles.searchIcon}>⌕</Text>
+        <View style={[styles.searchBox, isDark && styles.searchBoxDark]}>
+          <Text style={[styles.searchIcon, isDark && styles.mutedText]}>⌕</Text>
           <TextInput
             placeholder="Search by title or author..."
-            placeholderTextColor="#aaa"
+            placeholderTextColor={isDark ? "#777777" : "#aaa"}
             value={query}
             onChangeText={handleSearch}
-            style={styles.input}
+            style={[styles.input, isDark && styles.inputDark]}
             returnKeyType="search"
           />
           {query.length > 0 && (
@@ -69,19 +113,88 @@ export default function HomeScreen({ navigation }: Props) {
           )}
         </View>
 
+        {/* Sort & Filter row */}
+        <View style={styles.controlsRow}>
+          <TouchableOpacity
+            style={[
+              styles.chip,
+              sortBy === "rating" && styles.chipActive,
+            ]}
+            onPress={() =>
+              setSortBy((prev) => (prev === "rating" ? "none" : "rating"))
+            }
+          >
+            <Text
+              style={[
+                styles.chipText,
+                sortBy === "rating" && styles.chipTextActive,
+              ]}
+            >
+              Sort: Rating
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.chip,
+              sortBy === "year" && styles.chipActive,
+            ]}
+            onPress={() =>
+              setSortBy((prev) => (prev === "year" ? "none" : "year"))
+            }
+          >
+            <Text
+              style={[
+                styles.chipText,
+                sortBy === "year" && styles.chipTextActive,
+              ]}
+            >
+              Sort: Year
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.filterRow}>
+          <TextInput
+            value={authorFilter}
+            onChangeText={setAuthorFilter}
+            placeholder="Filter by author"
+            placeholderTextColor={isDark ? "#777777" : "#aaa"}
+            style={[
+              styles.filterInput,
+              styles.filterInputLeft,
+              isDark && styles.filterInputDark,
+            ]}
+          />
+          <TextInput
+            value={genreFilter}
+            onChangeText={setGenreFilter}
+            placeholder="Filter by genre"
+            placeholderTextColor={isDark ? "#777777" : "#aaa"}
+            style={[
+              styles.filterInput,
+              styles.filterInputRight,
+              isDark && styles.filterInputDark,
+            ]}
+          />
+        </View>
+
         {/* Loading */}
         {loading && (
           <ActivityIndicator color="#1ABC9C" size="large" style={styles.loader} />
         )}
 
         {/* Error */}
-        {!!error && <Text style={styles.error}>{error}</Text>}
+        {!!error && (
+          <Text style={[styles.error, isDark && styles.errorDark]}>{error}</Text>
+        )}
 
         {/* Welcome state */}
         {!loading && !error && query.length === 0 && (
           <View style={styles.emptyState}>
             <Text style={styles.emptyEmoji}>📚</Text>
-            <Text style={styles.emptyText}>Search for any book to get started</Text>
+            <Text style={[styles.emptyText, isDark && styles.mutedText]}>
+              Search for any book to get started
+            </Text>
           </View>
         )}
 
@@ -89,61 +202,24 @@ export default function HomeScreen({ navigation }: Props) {
         {!loading && !error && query.length > 0 && books.length === 0 && (
           <View style={styles.emptyState}>
             <Text style={styles.emptyEmoji}>🔍</Text>
-            <Text style={styles.emptyText}>No results for "{query}"</Text>
+            <Text style={[styles.emptyText, isDark && styles.mutedText]}>
+              No results for "{query}"
+            </Text>
           </View>
         )}
 
         {/* Book List */}
         <FlatList
-          data={books}
+          data={filteredAndSortedBooks}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.list}
           ItemSeparatorComponent={() => <View style={styles.separator} />}
           renderItem={({ item }) => (
-            <TouchableOpacity
-              style={styles.card}
-              activeOpacity={0.8}
+            <BookCard
+              book={item}
               onPress={() => navigation.navigate("Details", { book: item })}
-            >
-              {/* Thumbnail */}
-              {item.thumbnail ? (
-                <Image source={{ uri: item.thumbnail }} style={styles.thumb} />
-              ) : (
-                <View style={styles.thumbPlaceholder}>
-                  <Text style={styles.thumbEmoji}>📖</Text>
-                </View>
-              )}
-
-              {/* Info */}
-              <View style={styles.cardInfo}>
-                <Text style={styles.cardTitle} numberOfLines={2}>
-                  {item.title}
-                </Text>
-                <Text style={styles.cardAuthor} numberOfLines={1}>
-                  {item.authors?.[0] ?? "Unknown Author"}
-                </Text>
-                {!!item.publishedDate && (
-                  <Text style={styles.cardDate}>{item.publishedDate}</Text>
-                )}
-                <View style={styles.starsRow}>
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Text
-                      key={i}
-                      style={
-                        i < Math.round(item.averageRating ?? 4)
-                          ? styles.starOn
-                          : styles.starOff
-                      }
-                    >
-                      ★
-                    </Text>
-                  ))}
-                </View>
-              </View>
-
-              <Text style={styles.arrow}>›</Text>
-            </TouchableOpacity>
+            />
           )}
         />
       </View>
@@ -153,7 +229,9 @@ export default function HomeScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#fff" },
+  safeDark: { backgroundColor: "#000000" },
   container: { flex: 1, paddingHorizontal: 20 },
+  containerDark: { backgroundColor: "#000000" },
 
   heading: {
     fontSize: 26,
@@ -161,6 +239,9 @@ const styles = StyleSheet.create({
     color: "#1a1a1a",
     marginTop: 20,
     marginBottom: 16,
+  },
+  headingDark: {
+    color: "#ffffff",
   },
 
   /* ── Search ── */
@@ -173,9 +254,73 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     marginBottom: 20,
   },
+  searchBoxDark: {
+    backgroundColor: "#1a1a1a",
+  },
   searchIcon: { fontSize: 20, color: "#aaa", marginRight: 8 },
-  input: { flex: 1, fontSize: 14, color: "#1a1a1a", padding: 0, outlineWidth: 0 },
+  input: {
+    flex: 1,
+    fontSize: 14,
+    color: "#1a1a1a",
+    padding: 0,
+    outlineWidth: 0,
+  },
+  inputDark: {
+    color: "#ffffff",
+  },
   clearBtn: { fontSize: 13, color: "#aaa", paddingLeft: 8 },
+
+  controlsRow: {
+    flexDirection: "row",
+    marginBottom: 10,
+  },
+chip: {
+  paddingHorizontal: 14,
+  paddingVertical: 8,
+  borderRadius: 999,
+  borderWidth: 1.5,
+  borderColor: "#1ABC9C",
+  marginRight: 8,
+  backgroundColor: "#f0fdf9",
+},
+chipActive: {
+  backgroundColor: "#1ABC9C",
+  borderColor: "#1ABC9C",
+},
+chipText: {
+  fontSize: 12.5,
+  color: "#1ABC9C",
+  fontWeight: "600",
+},
+chipTextActive: {
+  color: "#ffffff",
+  fontWeight: "700",
+},
+  filterRow: {
+    flexDirection: "row",
+    marginBottom: 8,
+  },
+  filterInput: {
+    flex: 1,
+    fontSize: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "#e3e3e3",
+    color: "#1a1a1a",
+  },
+  filterInputLeft: {
+    marginRight: 6,
+  },
+  filterInputRight: {
+    marginLeft: 6,
+  },
+  filterInputDark: {
+    borderColor: "#333333",
+    backgroundColor: "#1a1a1a",
+    color: "#ffffff",
+  },
 
   loader: { marginTop: 40 },
   error: {
@@ -183,6 +328,9 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 20,
     fontSize: 14,
+  },
+  errorDark: {
+    color: "#ff8080",
   },
 
   /* ── Empty / Welcome ── */
@@ -194,46 +342,11 @@ const styles = StyleSheet.create({
   },
   emptyEmoji: { fontSize: 44, marginBottom: 12 },
   emptyText: { fontSize: 14, color: "#aaa", textAlign: "center" },
+  mutedText: { color: "#aaaaaa" },
 
   /* ── List ── */
   list: { paddingBottom: 40 },
   separator: { height: 1, backgroundColor: "#f0f0f0" },
 
-  /* ── Card ── */
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 14,
-  },
-  thumb: {
-    width: 58,
-    height: 80,
-    borderRadius: 8,
-    marginRight: 14,
-    backgroundColor: "#eee",
-  },
-  thumbPlaceholder: {
-    width: 58,
-    height: 80,
-    borderRadius: 8,
-    marginRight: 14,
-    backgroundColor: "#edf9f6",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  thumbEmoji: { fontSize: 22 },
-  cardInfo: { flex: 1 },
-  cardTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#1a1a1a",
-    marginBottom: 3,
-    lineHeight: 19,
-  },
-  cardAuthor: { fontSize: 12.5, color: "#666", marginBottom: 2 },
-  cardDate: { fontSize: 11.5, color: "#aaa", marginBottom: 5 },
-  starsRow: { flexDirection: "row" },
-  starOn: { color: "#FFB800", fontSize: 12, marginRight: 1 },
-  starOff: { color: "#e0e0e0", fontSize: 12, marginRight: 1 },
-  arrow: { fontSize: 24, color: "#ccc", paddingLeft: 8 },
+  /* List item styles now come from BookCard */
 });
