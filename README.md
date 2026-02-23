@@ -26,7 +26,7 @@ This project demonstrates advanced features like **favorites/bookmarks**, **sort
 - **Book Details Screen**  
   Large cover image, title, author(s), publication year, rating stars, and detailed description.
 
-### Extra Features (Implemented to Impress!)
+### Extra Features
 - **Favorites / Bookmarks**  
   - Tap the **heart icon** on any book card to add/remove it from favorites.  
   - Favorites are stored locally using AsyncStorage.  
@@ -72,3 +72,13 @@ BookExplorer/
 ├── package.json
 ├── tsconfig.json
 └── README.md
+
+# Clone the repository
+git clone https://github.com/Hammad-idrees/BookExplorerApp.git
+cd BookExplorer
+
+# Install dependencies
+npm install
+
+# Start the app
+npm start
