@@ -46,6 +46,16 @@ This project demonstrates advanced features like **favorites/bookmarks**, **sort
 
 ---
 
+# Clone the repository
+git clone https://github.com/Hammad-idrees/BookExplorerApp.git
+cd BookExplorer
+
+# Install dependencies
+npm install
+
+# Start the app
+npm start
+
 ## 🏗 Project Structure
 
 ```text
@@ -73,12 +83,4 @@ BookExplorer/
 ├── tsconfig.json
 └── README.md
 
-# Clone the repository
-git clone https://github.com/Hammad-idrees/BookExplorerApp.git
-cd BookExplorer
 
-# Install dependencies
-npm install
-
-# Start the app
-npm start
