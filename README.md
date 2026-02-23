@@ -45,15 +45,15 @@ This project demonstrates advanced features like **favorites/bookmarks**, **sort
   - Loading spinner displayed while fetching data.  
 
 ---
-
-# Clone the repository
+# how to run 
+### Clone the repository
 git clone https://github.com/Hammad-idrees/BookExplorerApp.git
 cd BookExplorer
 
-# Install dependencies
+### Install dependencies
 npm install
 
-# Start the app
+### Start the app
 npm start
 
 ## 🏗 Project Structure
